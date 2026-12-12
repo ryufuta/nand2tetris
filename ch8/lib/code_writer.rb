@@ -36,16 +36,19 @@ class CodeWriter
   def initialize(file_name)
     @file = File.open(file_name, 'w', 0o755)
     @increment_count = 0
-    # asm = <<~ASM
-    #   @256
-    #   D=A
-    #   @SP
-    #   M=D
-    # ASM
-    # @file.print(asm)
+    @function_count = 0
+    asm = <<~ASM
+      @256
+      D=A
+      @SP
+      M=D
+    ASM
+    @file.print(asm)
   end
 
-  def set_file_name(file_name); end
+  def set_file_name(file_name)
+    @file_name = file_name
+  end
 
   def close
     asm = <<~ASM
@@ -124,6 +127,7 @@ class CodeWriter
   end
 
   def write_function(function_name, n_vars)
+    @function_name = function_name
     asm = <<~ASM
       (#{function_name})
       @LCL
@@ -203,9 +207,10 @@ class CodeWriter
   end
 
   def write_call(_function_name, _n_args)
+    @function_count += 1
     asm = <<~ASM
       // push returnAddress
-      @$ret.0 // 呼び出す側の関数名が必要
+      @#{@function_name}$ret.#{@function_count} // 呼び出す側の関数名が必要
       D=A
       @SP
       AM=M+1
@@ -261,6 +266,10 @@ class CodeWriter
   end
 
   private
+
+  def set_function_name(function_name)
+    @function_name = function_name
+  end
 
   def generate_push_constant(index)
     <<~ASM

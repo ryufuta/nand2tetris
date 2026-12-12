@@ -9,17 +9,22 @@ require_relative 'lib/parser'
 
 class VMTranslator
   def initialize(path)
+    # path: ch8/fibonacciElement
     # parserの配列を作る
     # pathのなかから.vmファイルをとりだす
+    # @parsers = Dir.glob("#{path}/*.vm").map { |file_name| Parser.new(file_name) }
+    @file_names = Dir.glob("#{path}/*.vm")
 
-    @parser = Parser.new(path)
-    file_name = path.sub(/\.vm$/, '.asm') # 出力するファイル名を取得
+    # file_name = path.sub(/\.vm$/, '.asm') # 出力するファイル名を取得
+    file_name = "#{path}.asm"
     @code_writer = CodeWriter.new(file_name)
   end
 
   def execute
     # parserの配列でループをまわす？
-    @parsers.each do |parser|
+    @file_names.each do |file_name|
+      @code_writer.set_file_name(File.basename(file_name, '.vm'))
+      parser = Parser.new(file_name)
       execute_parser(parser)
     end
     @code_writer.close
