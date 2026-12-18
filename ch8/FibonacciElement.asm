@@ -2,6 +2,59 @@
 D=A
 @SP
 M=D
+// push returnAddress
+@$ret.1 // 呼び出す側の関数名が必要
+D=A
+@SP
+AM=M+1
+A=A-1
+M=D
+// push LCL
+@LCL
+D=M
+@SP
+AM=M+1
+A=A-1
+M=D
+// push ARG
+@ARG
+D=M
+@SP
+AM=M+1
+A=A-1
+M=D
+// push THIS
+@THIS
+D=M
+@SP
+AM=M+1
+A=A-1
+M=D
+// push THAT
+@THAT
+D=M
+@SP
+AM=M+1
+A=A-1
+M=D
+// ARG = SP-5-nArgs
+@SP
+D=M
+@5
+D=D-A
+@0
+D=D-A
+@ARG
+M=D
+// LCL = SP
+@SP
+D=M
+@LCL
+M=D
+// goto f
+@Sys.init
+0;JMP
+($ret.1)
 (Main.fibonacci)
 @LCL
 A=M
@@ -132,78 +185,6 @@ D=M
 A=A-1
 M=M-D
 // push returnAddress
-@Main.fibonacci$ret.1 // 呼び出す側の関数名が必要
-D=A
-@SP
-AM=M+1
-A=A-1
-M=D
-// push LCL
-@LCL
-D=M
-@SP
-AM=M+1
-A=A-1
-M=D
-// push ARG
-@ARG
-D=M
-@SP
-AM=M+1
-A=A-1
-M=D
-// push THIS
-@THIS
-D=M
-@SP
-AM=M+1
-A=A-1
-M=D
-// push THAT
-@THAT
-D=M
-@SP
-AM=M+1
-A=A-1
-M=D
-// ARG = SP-5-nArgs
-@SP
-D=M
-@5
-D=D-A
-// nArgsはない
-@ARG
-M=D
-// LCL = SP
-@SP
-D=M
-@LCL
-M=D
-// goto f
-@Sys.init
-0;JMP
-($ret.0)
-@0
-D=A
-@ARG
-A=D+M
-D=M
-@SP
-AM=M+1
-A=A-1
-M=D
-@1
-D=A
-@SP
-AM=M+1
-A=A-1
-M=D
-@SP
-AM=M-1
-D=M
-A=A-1
-M=M-D
-// push returnAddress
 @Main.fibonacci$ret.2 // 呼び出す側の関数名が必要
 D=A
 @SP
@@ -243,7 +224,8 @@ M=D
 D=M
 @5
 D=D-A
-// nArgsはない
+@1
+D=D-A
 @ARG
 M=D
 // LCL = SP
@@ -252,9 +234,82 @@ D=M
 @LCL
 M=D
 // goto f
-@Sys.init
+@Main.fibonacci
 0;JMP
-($ret.0)
+(Main.fibonacci$ret.2)
+@0
+D=A
+@ARG
+A=D+M
+D=M
+@SP
+AM=M+1
+A=A-1
+M=D
+@1
+D=A
+@SP
+AM=M+1
+A=A-1
+M=D
+@SP
+AM=M-1
+D=M
+A=A-1
+M=M-D
+// push returnAddress
+@Main.fibonacci$ret.3 // 呼び出す側の関数名が必要
+D=A
+@SP
+AM=M+1
+A=A-1
+M=D
+// push LCL
+@LCL
+D=M
+@SP
+AM=M+1
+A=A-1
+M=D
+// push ARG
+@ARG
+D=M
+@SP
+AM=M+1
+A=A-1
+M=D
+// push THIS
+@THIS
+D=M
+@SP
+AM=M+1
+A=A-1
+M=D
+// push THAT
+@THAT
+D=M
+@SP
+AM=M+1
+A=A-1
+M=D
+// ARG = SP-5-nArgs
+@SP
+D=M
+@5
+D=D-A
+@1
+D=D-A
+@ARG
+M=D
+// LCL = SP
+@SP
+D=M
+@LCL
+M=D
+// goto f
+@Main.fibonacci
+0;JMP
+(Main.fibonacci$ret.3)
 @SP
 AM=M-1
 D=M
@@ -327,7 +382,7 @@ AM=M+1
 A=A-1
 M=D
 // push returnAddress
-@Sys.init$ret.3 // 呼び出す側の関数名が必要
+@Sys.init$ret.4 // 呼び出す側の関数名が必要
 D=A
 @SP
 AM=M+1
@@ -366,7 +421,8 @@ M=D
 D=M
 @5
 D=D-A
-// nArgsはない
+@1
+D=D-A
 @ARG
 M=D
 // LCL = SP
@@ -375,9 +431,9 @@ D=M
 @LCL
 M=D
 // goto f
-@Sys.init
+@Main.fibonacci
 0;JMP
-($ret.0)
+(Sys.init$ret.4)
 (WHILE)
 @WHILE
 0;JMP

@@ -44,6 +44,7 @@ class CodeWriter
       M=D
     ASM
     @file.print(asm)
+    write_call('Sys.init', 0)
   end
 
   def set_file_name(file_name)
@@ -206,7 +207,7 @@ class CodeWriter
     @file.print(asm)
   end
 
-  def write_call(_function_name, _n_args)
+  def write_call(function_name, n_args)
     @function_count += 1
     asm = <<~ASM
       // push returnAddress
@@ -249,7 +250,8 @@ class CodeWriter
       D=M
       @5
       D=D-A
-      // nArgsはない
+      @#{n_args}
+      D=D-A
       @ARG
       M=D
       // LCL = SP
@@ -258,18 +260,14 @@ class CodeWriter
       @LCL
       M=D
       // goto f
-      @Sys.init
+      @#{function_name}
       0;JMP
-      ($ret.0)
+      (#{@function_name}$ret.#{@function_count})
     ASM
     @file.print(asm)
   end
 
   private
-
-  def set_function_name(function_name)
-    @function_name = function_name
-  end
 
   def generate_push_constant(index)
     <<~ASM
