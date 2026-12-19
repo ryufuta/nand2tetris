@@ -33,10 +33,12 @@ class CodeWriter
     D=M
   ASM
 
-  def initialize(file_name)
+  def initialize(file_name, need_bootstrap)
     @file = File.open(file_name, 'w', 0o755)
     @increment_count = 0
     @function_count = 0
+    return unless need_bootstrap
+
     asm = <<~ASM
       @256
       D=A

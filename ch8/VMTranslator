@@ -1,6 +1,8 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+require 'optparse'
+
 # 前提
 # ・ファイルの末尾はコメント行や空行ではない
 
@@ -8,16 +10,20 @@ require_relative 'lib/code_writer'
 require_relative 'lib/parser'
 
 class VMTranslator
-  def initialize(path)
+  def initialize(path, need_bootstrap)
     # path: ch8/fibonacciElement
     # parserの配列を作る
     # pathのなかから.vmファイルをとりだす
     # @parsers = Dir.glob("#{path}/*.vm").map { |file_name| Parser.new(file_name) }
-    @file_names = Dir.glob("#{path}/*.vm")
 
-    # file_name = path.sub(/\.vm$/, '.asm') # 出力するファイル名を取得
-    file_name = "#{path}.asm"
-    @code_writer = CodeWriter.new(file_name)
+    if File.directory?(path)
+      @file_names = Dir.glob("#{path}/*.vm")
+      output_file_name = "#{path}.asm"
+    else
+      @file_names = [path]
+      output_file_name = path.sub(/\.vm$/, '.asm')
+    end
+    @code_writer = CodeWriter.new(output_file_name, need_bootstrap)
   end
 
   def execute
@@ -73,4 +79,17 @@ class VMTranslator
   end
 end
 
-VMTranslator.new(ARGV[0]).execute if __FILE__ == $PROGRAM_NAME
+# 引数はvmファイルのパスまたはvmファイルのあるディレクトリのパス
+# ブートストラップコードが不要な場合は--no-bootstrapをつける
+# ./VMTranslator path/to/vm_dir
+# ./VMTranslator path/to/vm_dir --no-bootstrap
+# ./VMTranslator path/to/file.vm
+# ./VMTranslator path/to/file.vm --no-bootstrap
+
+need_bootstrap = true # デフォルトはブートストラップあり
+
+opt = OptionParser.new
+opt.on('--[no-]bootstrap') { |v| need_bootstrap = v }
+opt.parse!(ARGV)
+
+VMTranslator.new(ARGV[0], need_bootstrap).execute if __FILE__ == $PROGRAM_NAME
